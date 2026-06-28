@@ -9,7 +9,7 @@ from jinja2 import Environment, FileSystemLoader
 
 load_dotenv()
 
-
+# Basic setup - API Key, Prompt directory, Model name
 API_KEY = os.getenv("GEMINI_API_KEY")
 PROMPT_DIR = Path(__file__).parent / "prompts"
 MODEL = "gemini-2.5-flash"
@@ -31,16 +31,36 @@ def _setup_client(api_key: str) -> genai.Client:
 
 
 def render_template(template_name: str, **kwargs) -> str:
+    """
+    Render the mentioned template from the prompt folder.
+    :param template_name: name of the template
+    :param kwargs: placeholder in the template
+    :return: formatted prompt
+    """
     template = prompt_env.get_template(template_name)
     return template.render(**kwargs)
 
 def build_prompt(concept: str) -> str:
-    return render_template("pylens_few_shot.j2", concept=concept)
+    """
+    Build the prompt by filling the placeholder.
+    :param concept: name of the python concept
+    :return: formatted prompt
+    """
+    return render_template("few_shot.j2", concept=concept)
 
 def get_system_prompt() -> str:
-    return render_template("pylens_system.j2")
+    """
+    Get the system prompt.
+    :return: system prompt
+    """
+    return render_template("system.j2")
 
 def stream_concept(concept: str)-> None:
+    """
+    Get the response from the AI client and print the stream of response.
+    :param concept: name of the python concept
+    :return: None
+    """
     global client
     if client is None:
         raise ValueError("AI Client is not setup")
