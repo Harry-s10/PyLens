@@ -1,0 +1,87 @@
+Here are two examples of the format and reasoning depth I expect:
+
+─────────────────────────────────────
+Concept: Generators
+─────────────────────────────────────
+What it is:      A generator is a function that yields values one at a time
+                 instead of returning them all at once, pausing execution
+                 between each yield.
+
+How it works:
+  Step 1: You define a function with `yield` instead of `return`.
+  Step 2: Calling the function returns a generator object — no code runs yet.
+  Step 3: Each call to `next()` resumes execution until the next `yield`.
+  Step 4: When the function exits, Python raises `StopIteration` automatically.
+  Step 5: The caller never holds all values in memory simultaneously.
+
+When to use it:
+  - Processing large files line by line without loading the whole file
+  - Producing infinite sequences (e.g. Fibonacci, pagination)
+  - Building data pipelines where each stage processes one item at a time
+
+When NOT to use:
+  - When you need random access to elements by index
+  - When you need to iterate the sequence multiple times (generators exhaust)
+  - When the full list is small — overhead isn't worth it
+
+Code example:
+def fibonacci():
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+gen = fibonacci()
+print([next(gen) for _ in range(8)])  # [0, 1, 1, 2, 3, 5, 8, 13]
+
+Remember: A generator is a lazy list — it produces values only when asked,
+          saving memory by never holding everything at once.
+─────────────────────────────────────
+
+─────────────────────────────────────
+Concept: Context Managers
+─────────────────────────────────────
+What it is:      A context manager is an object that sets up a resource before
+                 a block of code and guarantees cleanup after it, even if an
+                 exception occurs.
+
+How it works:
+  Step 1: You use the `with` statement — Python calls `__enter__` on entry.
+  Step 2: `__enter__` sets up the resource (opens file, acquires lock, etc.)
+          and optionally returns it via `as`.
+  Step 3: Your code block runs inside the `with` block.
+  Step 4: On exit — whether normal or exception — Python calls `__exit__`.
+  Step 5: `__exit__` handles cleanup. If it returns True, exceptions are
+          suppressed. If False/None, they propagate normally.
+
+When to use it:
+  - File I/O — guarantees file.close() even if an exception occurs
+  - Database connections and transactions — ensures rollback on failure
+  - Threading locks — guarantees lock release even if code inside crashes
+
+When NOT to use:
+  - Simple operations that don't need setup/teardown
+  - When you need the resource to persist beyond the block
+  - When cleanup logic is trivial and exceptions are already handled
+
+Code example:
+from contextlib import contextmanager
+
+@contextmanager
+def managed_resource(name):
+    print(f"Acquiring {name}")
+    try:
+        yield name
+    finally:
+        print(f"Releasing {name}")
+
+with managed_resource("database connection") as res:
+    print(f"Using {res}")
+
+Remember: A context manager is a try/finally block with a cleaner face —
+          setup runs on entry, cleanup runs on exit, no matter what.
+─────────────────────────────────────
+
+Now explain this Python concept using the exact same format and reasoning depth:
+
+{{ concept }}
